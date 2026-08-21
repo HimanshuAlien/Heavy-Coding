@@ -541,8 +541,8 @@ exports.getNearbyUnassignedBins = async (req, res, next) => {
         // Find bins that are either Unassigned Pending, OR already assigned to this cleaner
         const allBins = await Bin.find({
             $or: [
-                { status: 'Pending', assignedCleaner: null },
-                { 'assignedCleaner.email': cleanerEmail }
+                { status: 'Pending' },
+                { 'assignedTo.email': cleanerEmail }
             ]
         });
 
@@ -576,6 +576,7 @@ exports.getNearbyUnassignedBins = async (req, res, next) => {
                     prediction,
                     ...priorityData,
                     distanceKm: dist,
+                    distanceMeters: Math.round(dist * 1000),
                     bonusPoints,
                     isCritical,
                     isPredictedCritical,

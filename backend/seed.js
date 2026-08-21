@@ -95,89 +95,89 @@ const now = Date.now();
 
 // 10 Smart Bins spread across far geographic zones with distinct categories
 const initialBins = [
-    // 1. PLASTIC - Central Campus Tech Hub
+    // 1. PLASTIC - Central Campus Tech Hub (480m from Depot - Fast Fill Predicted Critical)
     {
         binId: 'B101',
         wasteType: 'Plastic',
-        fillPercentage: 42,
+        fillPercentage: 76,
         overflowDetected: 'No',
-        wasteCondition: 'Normal',
-        description: 'Dedicated plastic bottle and recyclable packaging container.',
+        wasteCondition: 'Needs Collection',
+        description: 'Dedicated plastic bottle and recyclable packaging container with rapid afternoon accumulation.',
         wasteComposition: { plastic: 90, organic: 2, paper: 5, metal: 3 },
         segregationScore: 94,
         segregationIssue: 'Excellent clean plastic stream with PET beverage bottles.',
         location: { latitude: 20.3545, longitude: 85.8162, address: 'Campus 6 Innovation Wing & Technology Gate', zone: 'Central Zone' },
-        imageUrl: makeSvgImage('Plastic', 42, '#10b981', 'PLASTIC RECYCLING (42%)'),
+        imageUrl: makeSvgImage('Plastic', 76, '#eab308', 'PLASTIC RECYCLING (76%)'),
         fillHistory: [
-            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 22, wasteCondition: 'Normal', overflowDetected: 'No' },
-            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 32, wasteCondition: 'Normal', overflowDetected: 'No' },
-            { timestamp: new Date(now), fillPercentage: 42, wasteCondition: 'Normal', overflowDetected: 'No' }
+            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 51, wasteCondition: 'Normal', overflowDetected: 'No' },
+            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 63, wasteCondition: 'Needs Collection', overflowDetected: 'No' },
+            { timestamp: new Date(now), fillPercentage: 76, wasteCondition: 'Needs Collection', overflowDetected: 'No' }
         ],
         status: 'Pending',
         reportedBy: { name: 'Standard Citizen', email: 'user@gmail.com' }
     },
 
-    // 2. ORGANIC / LIQUID - Campus Cafeteria
+    // 2. ORGANIC / LIQUID - Campus Cafeteria (450m from Depot - Critical Overflow)
     {
         binId: 'B102',
         wasteType: 'Organic',
-        fillPercentage: 68,
-        overflowDetected: 'No',
-        wasteCondition: 'Needs Collection',
-        description: 'Dedicated wet food waste, meal residues, and compostables.',
+        fillPercentage: 88,
+        overflowDetected: 'Yes',
+        wasteCondition: 'Critical',
+        description: 'Dedicated wet food waste overflowing after campus lunch peak.',
         wasteComposition: { plastic: 4, organic: 88, paper: 5, metal: 3 },
         segregationScore: 91,
         segregationIssue: 'High purity organic stream with wet cafeteria leftovers.',
         location: { latitude: 20.3529, longitude: 85.8180, address: 'Campus 3 Central Cafeteria & Food Court', zone: 'Central Zone' },
-        imageUrl: makeSvgImage('Organic', 68, '#eab308', 'ORGANIC FOOD WASTE (68%)'),
+        imageUrl: makeSvgImage('Organic', 88, '#ef4444', 'ORGANIC OVERFLOW (88%)'),
         fillHistory: [
-            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 45, wasteCondition: 'Normal', overflowDetected: 'No' },
-            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 56, wasteCondition: 'Needs Collection', overflowDetected: 'No' },
-            { timestamp: new Date(now), fillPercentage: 68, wasteCondition: 'Needs Collection', overflowDetected: 'No' }
+            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 60, wasteCondition: 'Needs Collection', overflowDetected: 'No' },
+            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 74, wasteCondition: 'Needs Collection', overflowDetected: 'No' },
+            { timestamp: new Date(now), fillPercentage: 88, wasteCondition: 'Critical', overflowDetected: 'Yes' }
         ],
         status: 'Pending',
         reportedBy: { name: 'Standard Citizen', email: 'user@gmail.com' }
     },
 
-    // 3. PAPER & CARDBOARD - Central Library & Admin (North)
+    // 3. PAPER & CARDBOARD - Central Library & Admin (800m from Depot - Fast Fill Predicted Critical)
     {
         binId: 'B103',
         wasteType: 'Paper',
-        fillPercentage: 55,
+        fillPercentage: 74,
         overflowDetected: 'No',
-        wasteCondition: 'Normal',
-        description: 'Dedicated dry paper printouts, corrugated boxes, and notebooks.',
+        wasteCondition: 'Needs Collection',
+        description: 'Dedicated dry paper printouts, corrugated boxes, and packaging accumulating rapidly.',
         wasteComposition: { plastic: 3, organic: 2, paper: 92, metal: 3 },
         segregationScore: 95,
         segregationIssue: 'High quality dry paper and clean packaging recycling stream.',
         location: { latitude: 20.3585, longitude: 85.8140, address: 'Campus 1 Central Library & Admin Block', zone: 'North Zone' },
-        imageUrl: makeSvgImage('Paper', 55, '#10b981', 'PAPER & CARDBOARD (55%)'),
+        imageUrl: makeSvgImage('Paper', 74, '#eab308', 'PAPER & CARDBOARD (74%)'),
         fillHistory: [
-            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 30, wasteCondition: 'Normal', overflowDetected: 'No' },
-            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 42, wasteCondition: 'Normal', overflowDetected: 'No' },
-            { timestamp: new Date(now), fillPercentage: 55, wasteCondition: 'Normal', overflowDetected: 'No' }
+            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 50, wasteCondition: 'Normal', overflowDetected: 'No' },
+            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 62, wasteCondition: 'Needs Collection', overflowDetected: 'No' },
+            { timestamp: new Date(now), fillPercentage: 74, wasteCondition: 'Needs Collection', overflowDetected: 'No' }
         ],
         status: 'Pending',
         reportedBy: { name: 'Standard Citizen', email: 'user@gmail.com' }
     },
 
-    // 4. METAL / SOLID - Mechanical Labs & Engineering (West)
+    // 4. METAL / SOLID - Mechanical Labs (280m from Depot - High Critical Fill)
     {
         binId: 'B104',
         wasteType: 'Metal',
-        fillPercentage: 48,
+        fillPercentage: 82,
         overflowDetected: 'No',
-        wasteCondition: 'Normal',
-        description: 'Aluminum beverage cans, sheet metals, and hardware scrap.',
+        wasteCondition: 'Critical',
+        description: 'Aluminum beverage cans, workshop scrap, and solid hardware near capacity.',
         wasteComposition: { plastic: 8, organic: 2, paper: 5, metal: 85 },
         segregationScore: 88,
         segregationIssue: 'Clean metals and drink cans without food mixing.',
         location: { latitude: 20.3490, longitude: 85.8120, address: 'Campus 7 Mechanical Workshops & Labs', zone: 'West Zone' },
-        imageUrl: makeSvgImage('Metal', 48, '#10b981', 'METAL & SOLID (48%)'),
+        imageUrl: makeSvgImage('Metal', 82, '#ef4444', 'METAL & SOLID (82%)'),
         fillHistory: [
-            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 25, wasteCondition: 'Normal', overflowDetected: 'No' },
-            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 36, wasteCondition: 'Normal', overflowDetected: 'No' },
-            { timestamp: new Date(now), fillPercentage: 48, wasteCondition: 'Normal', overflowDetected: 'No' }
+            { timestamp: new Date(now - 3 * 3600 * 1000), fillPercentage: 58, wasteCondition: 'Normal', overflowDetected: 'No' },
+            { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 70, wasteCondition: 'Needs Collection', overflowDetected: 'No' },
+            { timestamp: new Date(now), fillPercentage: 82, wasteCondition: 'Critical', overflowDetected: 'No' }
         ],
         status: 'Pending',
         reportedBy: { name: 'Standard Citizen', email: 'user@gmail.com' }
@@ -311,7 +311,12 @@ const initialBins = [
             { timestamp: new Date(now - 1.5 * 3600 * 1000), fillPercentage: 75, wasteCondition: 'Needs Collection', overflowDetected: 'No' },
             { timestamp: new Date(now), fillPercentage: 89, wasteCondition: 'Critical', overflowDetected: 'No' }
         ],
-        status: 'Pending',
+        status: 'Assigned',
+        assignedTo: {
+            name: 'Rahul Sharma (Lead Cleaner)',
+            email: 'cleaner@gmail.com',
+            assignedAt: new Date()
+        },
         reportedBy: { name: 'Standard Citizen', email: 'user@gmail.com' }
     }
 ];
