@@ -1,0 +1,16 @@
+{
+  "name": "gemini-waste-analyzer",
+  "version": "1.0.0",
+  "description": "Multimodal Gemini Flash 2.5 Vision AI Analyzer for Municipal Waste & Source Segregation",
+  "main": "index.js",
+  "scripts": {
+    "test": "node demo_test.js"
+  },
+  "dependencies": {
+    "@google/genai": "^0.1.2",
+    "dotenv": "^16.4.5"
+  },
+  "keywords": ["smart-city", "gemini-flash", "vision-ai", "waste-segregation", "iot"],
+  "author": "HimanshuAlien",
+  "license": "MIT"
+}

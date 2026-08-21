@@ -1,0 +1,12 @@
+{
+  "name": "predictive-overflow-engine",
+  "version": "1.0.0",
+  "description": "Time-Series Predictive Overflow Velocity Engine (ΔFill/Δt) & Explainable AI Scorer",
+  "main": "index.js",
+  "scripts": {
+    "test": "node demo_test.js"
+  },
+  "keywords": ["time-series", "predictive-analytics", "smart-city", "iot", "explainable-ai"],
+  "author": "HimanshuAlien",
+  "license": "MIT"
+}

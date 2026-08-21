@@ -1,0 +1,15 @@
+{
+  "name": "osrm-route-optimizer",
+  "version": "1.0.0",
+  "description": "Turn-by-Turn OSRM Road Navigation & 360 Proximity Dispatch Radar",
+  "main": "index.js",
+  "scripts": {
+    "test": "node demo_test.js"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.2"
+  },
+  "keywords": ["osrm", "routing", "gps", "proximity-radar", "leaflet"],
+  "author": "HimanshuAlien",
+  "license": "MIT"
+}
