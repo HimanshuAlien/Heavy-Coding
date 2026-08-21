@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Smart Waste Operations</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+    <link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Waste Operations</span>
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/index.html" class="nav-link">Home</a></li>
+                    <li><a href="/pages/smart-bin.html" class="nav-link">Smart Bins</a></li>
+                    <li><a href="/pages/register.html" class="nav-link">Register</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content / Auth Container -->
+    <main class="main-content flex-center" style="padding: 2.5rem 1rem;">
+        <div class="auth-card">
+            
+            <div class="auth-header">
+                <h1>Platform Login</h1>
+                <p>Select a demo role or sign in with your credentials</p>
+            </div>
+
+            <!-- Error / Alert Message Container -->
+            <div id="auth-alert" style="display: none; margin-bottom: 1.25rem;"></div>
+
+            <!-- Demo Quick Fill Tile Grid -->
+            <div class="demo-accounts-panel">
+                <div class="demo-title">
+                    <span>1-Click Demo Accounts</span>
+                    <span style="font-size: 0.7rem; color: var(--primary); font-weight: 800;">Instant Login</span>
+                </div>
+                
+                <div class="demo-btn-grid">
+                    <button type="button" class="demo-btn" onclick="quickFill('user@gmail.com', 'user')">
+                        <span class="demo-btn-role" style="color: #059669;">Citizen User</span>
+                        <span class="demo-btn-name">Standard Citizen</span>
+                    </button>
+
+                    <button type="button" class="demo-btn" onclick="quickFill('admin@gmail.com', 'admin')">
+                        <span class="demo-btn-role" style="color: #dc2626;">Administrator</span>
+                        <span class="demo-btn-name">System Admin</span>
+                    </button>
+
+                    <button type="button" class="demo-btn" onclick="quickFill('cleaner@gmail.com', 'cleaner')">
+                        <span class="demo-btn-role" style="color: #0284c7;">Cleaner 1</span>
+                        <span class="demo-btn-name">Rahul Sharma</span>
+                    </button>
+
+                    <button type="button" class="demo-btn" onclick="quickFill('cleaner2@gmail.com', 'cleaner')">
+                        <span class="demo-btn-role" style="color: #0284c7;">Cleaner 2</span>
+                        <span class="demo-btn-name">Amit Verma</span>
+                    </button>
+
+                    <button type="button" class="demo-btn" onclick="quickFill('cleaner3@gmail.com', 'cleaner')" style="grid-column: span 2;">
+                        <span class="demo-btn-role" style="color: #0284c7;">Cleaner 3 (North Zone)</span>
+                        <span class="demo-btn-name">Priya Sharma</span>
+                    </button>
+                </div>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        class="form-input" 
+                        placeholder="user@gmail.com" 
+                        required 
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="form-input" 
+                        placeholder="••••••••" 
+                        required 
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block" style="margin-top: 1.5rem; padding: 0.75rem; font-size: 1rem;">
+                    Sign In to Dashboard
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Need a new account? <a href="/pages/register.html">Register here</a></p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Waste Management Platform</div>
+            <div>MongoDB Authentication Active</div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+</html>

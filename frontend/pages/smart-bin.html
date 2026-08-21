@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bin AI Analyzer &amp; Predictive Geographic Monitor</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+
+    <style>
+        #bin-map {
+            height: 620px;
+            width: 100%;
+            border-radius: var(--radius-sm);
+            border: 2px solid #0f172a;
+            z-index: 10;
+        }
+
+        .drop-zone {
+            border: 2px dashed #0f172a;
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            text-align: center;
+            background-color: var(--bg-surface-raised);
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--primary);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(15, 23, 42, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Waste Operations</span>
+            </a>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/index.html" class="nav-link">Home</a></li>
+                    <li><a href="/pages/smart-bin.html" class="nav-link active">Smart Bins</a></li>
+                    <li><a href="/pages/admin-priority.html" class="nav-link">Priority &amp; Dispatch</a></li>
+                    <li><a href="/pages/cleaner-tasks.html" class="nav-link">Cleaner Route</a></li>
+                    <li class="nav-auth-only" style="display: none;"><a href="/pages/user-dashboard.html" class="nav-link">Citizen Portal</a></li>
+                    <li class="nav-guest-only"><a href="/pages/login.html" class="btn btn-secondary btn-sm" style="font-weight: 800;">Login</a></li>
+                    <li class="nav-guest-only"><a href="/pages/register.html" class="btn btn-primary btn-sm" style="font-weight: 800;">Sign Up</a></li>
+                    <li class="nav-auth-only" style="display: none;"><button class="btn btn-secondary btn-sm logout-btn" style="font-weight: 800;">Logout</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Full-Width Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Header Bar with Metrics -->
+            <div class="flex-between" style="margin-bottom: 1.25rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.85rem; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                    <h1 style="font-size: 1.6rem; margin-bottom: 0.2rem; color: #0f172a;">Smart Bin AI Analyzer &amp; Predictive Geographic Map</h1>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 500;">
+                        Gemini Flash visual intelligence, MongoDB historical predictive forecasting, and segregation analytics
+                    </p>
+                </div>
+                <div style="display: flex; gap: 0.85rem; align-items: center; flex-wrap: wrap;">
+                    <div style="font-size: 0.85rem; font-weight: 800; color: #0f172a; background: #ffffff; border: 1.5px solid #0f172a; padding: 0.4rem 0.8rem; border-radius: var(--radius-sm);">
+                        Total: <span id="stat-total-bins" style="color: #0f172a;">0</span> |
+                        Critical Now: <span id="stat-critical-bins" style="color: #dc2626;">0</span> |
+                        🟡 Pred. Critical: <span id="stat-predicted-bins" style="color: #b45309;">0</span> |
+                        Pending: <span id="stat-pending-bins" style="color: #d97706;">0</span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="loadAllBins()" style="border: 1.5px solid #0f172a; font-weight: 800;">Refresh Data</button>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout: Left Upload Panel (360px) + Right Big Map -->
+            <div style="display: grid; grid-template-columns: 370px 1fr; gap: 1.25rem; align-items: start; margin-bottom: 1.5rem;">
+                
+                <!-- Left Column: Upload & Analyzer Panel -->
+                <div class="card card-dark-border" style="padding: 1.25rem;">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 0.2rem; color: #0f172a;">
+                        🤖 AI Municipal Bin Inspector
+                    </h2>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1.5px solid var(--border);">
+                        Inspect or provision bins with real-time Gemini Flash AI vision validation and map tracking.
+                    </p>
+
+                    <!-- AI Rejection Error Banner -->
+                    <div id="ai-error-banner" style="display: none;"></div>
+
+                    <!-- Demo Samples -->
+                    <div style="margin-bottom: 1rem;">
+                        <div style="font-size: 0.78rem; color: #0f172a; margin-bottom: 0.4rem; font-weight: 800; text-transform: uppercase;">Quick Test Samples:</div>
+                        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleImage('plastic')" style="border: 1.5px solid #0f172a; font-weight: 800; font-size: 0.75rem;">Plastic (45%)</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleImage('mixed')" style="border: 1.5px solid #0f172a; font-weight: 800; font-size: 0.75rem;">Mixed (87%)</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleImage('overflow')" style="border: 1.5px solid #0f172a; font-weight: 800; font-size: 0.75rem;">Overflow (95%)</button>
+                        </div>
+                    </div>
+
+                    <form id="smart-bin-form">
+                        
+                        <!-- Upload Dropzone -->
+                        <div class="form-group">
+                            <label class="form-label">Bin Photo</label>
+                            <div class="drop-zone" id="image-drop-zone" onclick="document.getElementById('bin-image-input').click()">
+                                <div id="drop-zone-text" style="display: none;">
+                                    <div style="font-size: 0.9rem; font-weight: 800; color: #0f172a;">Click to select photo</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">JPG, PNG, WEBP</div>
+                                </div>
+                                <div id="preview-container">
+                                    <img id="image-preview" src="" alt="Bin Preview" style="max-height: 130px; width: 100%; object-fit: cover; border-radius: var(--radius-sm); border: 1.5px solid #0f172a;">
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem; font-weight: 700;">Click to change image</div>
+                                </div>
+                            </div>
+                            <input type="file" id="bin-image-input" accept="image/*" style="display: none;">
+                        </div>
+
+                        <!-- Coordinates -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="bin-lat">Latitude</label>
+                                <input type="number" step="any" id="bin-lat" class="form-input" value="20.3537" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="bin-lng">Longitude</label>
+                                <input type="number" step="any" id="bin-lng" class="form-input" value="85.8170" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="flex-between" style="margin-bottom: 0.35rem;">
+                                <label class="form-label" for="bin-address" style="margin-bottom: 0;">Location / Landmark</label>
+                                <button type="button" id="btn-gps" class="btn btn-secondary btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; border: 1.5px solid #0f172a; font-weight: 800;">
+                                    Use GPS
+                                </button>
+                            </div>
+                            <input type="text" id="bin-address" class="form-input" value="Campus 3 Food Court, KIIT">
+                        </div>
+
+                        <button type="submit" id="btn-analyze-submit" class="btn btn-primary btn-block" style="padding: 0.75rem; font-weight: 800; font-size: 0.95rem;">
+                            Analyze with Gemini Flash
+                        </button>
+                    </form>
+
+                    <!-- Loading Indicator -->
+                    <div id="analyzer-loader" style="display: none; text-align: center; padding: 1.25rem 0;">
+                        <div style="font-weight: 900; font-size: 0.95rem; color: var(--primary);">Analyzing with Gemini Flash...</div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted);">Extracting waste composition, fill %, and segregation quality</div>
+                    </div>
+
+                    <!-- AI Structured Results Card -->
+                    <div id="ai-results-card" class="card card-dark-border" style="display: none; margin-top: 1.25rem; padding: 1rem; background-color: #ffffff;">
+                        <div class="flex-between" style="border-bottom: 1.5px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.75rem;">
+                            <span style="font-size: 0.75rem; font-weight: 800; color: #0f172a; text-transform: uppercase;">AI Structured Analysis</span>
+                            <span id="res-bin-id" class="badge badge-user" style="font-weight: 800;">B102</span>
+                        </div>
+
+                        <div class="detail-box-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0.75rem;">
+                            <div class="info-box box-dark">
+                                <span class="info-box-label">Waste Type</span>
+                                <span id="res-waste-type" class="info-box-value">Mixed</span>
+                            </div>
+                            <div class="info-box box-danger">
+                                <span class="info-box-label">Fill Level</span>
+                                <span id="res-fill-percentage" class="info-box-value">87%</span>
+                            </div>
+                            <div class="info-box">
+                                <span class="info-box-label">Segregation</span>
+                                <span id="res-seg-score" class="info-box-value" style="color: #059669;">85/100</span>
+                            </div>
+                            <div class="info-box box-warning">
+                                <span class="info-box-label">Est. Fill Rate</span>
+                                <span id="res-pred-rate" class="info-box-value">+7.5%/hr</span>
+                            </div>
+                        </div>
+
+                        <div style="background-color: #f8fafc; border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; font-size: 0.8rem; margin-bottom: 0.5rem;">
+                            <div style="color: #0f172a; font-weight: 800; margin-bottom: 2px;">Segregation Insight:</div>
+                            <div id="res-seg-issue" style="color: #334155;">Standard source segregation.</div>
+                        </div>
+
+                        <div style="font-size: 0.82rem; color: #475569;">
+                            <p id="res-description" style="line-height: 1.4;">Bin analysis completed by Gemini Flash.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Big Dominant Leaflet Map (Feature 2: Predictive Geographic Layer) -->
+                <div class="card card-dark-border" style="padding: 1.25rem;">
+                    <div class="flex-between" style="margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <div>
+                            <h2 style="font-size: 1.2rem; margin-bottom: 0.15rem; color: #0f172a;">Live &amp; Predictive Geographic Monitor</h2>
+                        </div>
+
+                        <!-- Map Legend with Predictive Yellow -->
+                        <div style="display: flex; gap: 0.65rem; font-size: 0.78rem; align-items: center; font-weight: 800; flex-wrap: wrap;">
+                            <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span style="width: 10px; height: 10px; background-color: #dc2626; border-radius: 50%;"></span>
+                                <span>Critical Now (&gt;80%)</span>
+                            </span>
+                            <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span style="width: 10px; height: 10px; background-color: #eab308; border-radius: 50%;"></span>
+                                <span style="color: #b45309;">🟡 Pred. Critical (&lt;4h)</span>
+                            </span>
+                            <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span style="width: 10px; height: 10px; background-color: #d97706; border-radius: 50%;"></span>
+                                <span>Needs Collection</span>
+                            </span>
+                            <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span style="width: 10px; height: 10px; background-color: #059669; border-radius: 50%;"></span>
+                                <span>Normal (&lt;50%)</span>
+                            </span>
+                            <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span style="width: 10px; height: 10px; background-color: #2563eb; border-radius: 50%;"></span>
+                                <span>Assigned</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Map Container -->
+                    <div id="bin-map"></div>
+                </div>
+
+            </div>
+
+            <!-- Middle Section: Campus Waste Segregation Dashboard (Feature 5) -->
+            <div class="card card-dark-border" style="padding: 1.25rem; margin-bottom: 1.5rem;">
+                <div class="flex-between" style="margin-bottom: 1rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <h2 style="font-size: 1.2rem; margin: 0; color: #0f172a;">
+                            ♻️ Campus Waste Segregation Intelligence Dashboard
+                        </h2>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">
+                            Multimodal AI evaluation of waste category mixing and area-level compliance scores
+                        </p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span style="font-size: 0.85rem; font-weight: 800; color: #0f172a;">Campus Overall:</span>
+                        <span id="seg-overall-score" class="badge badge-success" style="font-size: 1.1rem; font-weight: 900; padding: 0.35rem 0.85rem;">
+                            78%
+                        </span>
+                    </div>
+                </div>
+
+                <div id="seg-zones-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem;">
+                    <!-- Dynamically populated by smart-bin.js -->
+                </div>
+            </div>
+
+            <!-- Bottom Section: MongoDB Database Table -->
+            <div class="card card-dark-border" style="padding: 1.25rem;">
+                <div class="flex-between" style="margin-bottom: 1rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.6rem;">
+                    <h2 style="font-size: 1.2rem; margin: 0; color: #0f172a;">Smart Bin Database Records (With Predictions)</h2>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #0f172a; color: #0f172a; font-size: 0.78rem; text-transform: uppercase; font-weight: 800;">
+                                <th style="padding: 0.75rem 0.85rem;">Bin ID</th>
+                                <th style="padding: 0.75rem 0.85rem;">Waste Type</th>
+                                <th style="padding: 0.75rem 0.85rem;">Fill Level</th>
+                                <th style="padding: 0.75rem 0.85rem;">🔮 Prediction (+Rate)</th>
+                                <th style="padding: 0.75rem 0.85rem;">♻️ Segregation</th>
+                                <th style="padding: 0.75rem 0.85rem;">Status</th>
+                                <th style="padding: 0.75rem 0.85rem;">Location</th>
+                                <th style="padding: 0.75rem 0.85rem; text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bins-table-body">
+                            <!-- Injected by smart-bin.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Cleaner Assignment Modal -->
+    <div id="cleaner-modal" class="modal-overlay" style="display: none;">
+        <div class="card card-dark-border" style="width: 100%; max-width: 420px; background-color: #ffffff; padding: 1.5rem;">
+            <div class="flex-between" style="margin-bottom: 1rem; border-bottom: 1.5px solid #0f172a; padding-bottom: 0.5rem;">
+                <h3 id="modal-bin-title" style="font-size: 1.15rem; font-weight: 800; color: #0f172a;">Assign Cleaner</h3>
+                <button type="button" id="close-modal-btn" style="background: none; border: none; font-size: 1.25rem; color: #0f172a; cursor: pointer; font-weight: 900;">✕</button>
+            </div>
+
+            <form id="assign-cleaner-form">
+                <div class="form-group">
+                    <label class="form-label" for="cleaner-select">Select Cleaner / Route Specialist</label>
+                    <select id="cleaner-select" class="form-select" required>
+                        <!-- Injected dynamically from MongoDB -->
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; margin-top: 1.25rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.65rem; font-weight: 800;">
+                        Confirm Assignment
+                    </button>
+                    <button type="button" onclick="document.getElementById('cleaner-modal').style.display='none'" class="btn btn-secondary" style="border: 1.5px solid #0f172a; font-weight: 800;">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Bin AI &amp; Waste Operations Platform</div>
+            <div>Powered by Gemini Flash &amp; MongoDB Atlas</div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- App Scripts -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/smart-bin.js"></script>
+</body>
+</html>

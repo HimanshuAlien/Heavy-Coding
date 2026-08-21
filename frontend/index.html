@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste Management System | AI &amp; Route Optimization</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Smart Operations</span>
+            </a>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/index.html" class="nav-link active">Home</a></li>
+                    <li><a href="/pages/smart-bin.html" class="nav-link">Smart Bins</a></li>
+                    <li><a href="/pages/admin-priority.html" class="nav-link">Priority &amp; Dispatch</a></li>
+                    <li><a href="/pages/cleaner-tasks.html" class="nav-link">Cleaner Route</a></li>
+                    <li class="nav-auth-only" style="display: none;"><a href="/pages/user-dashboard.html" class="nav-link">Citizen Portal</a></li>
+                    <li class="nav-guest-only"><a href="/pages/login.html" class="btn btn-secondary btn-sm" style="font-weight: 800;">Login</a></li>
+                    <li class="nav-guest-only"><a href="/pages/register.html" class="btn btn-primary btn-sm" style="font-weight: 800;">Sign Up</a></li>
+                    <li class="nav-auth-only" style="display: none;"><button class="btn btn-secondary btn-sm logout-btn" style="font-weight: 800;">Logout</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container" style="padding-top: 1.5rem;">
+            
+            <!-- Hero Banner -->
+            <div class="card card-dark-border" style="padding: 2.75rem 2.25rem; margin-bottom: 1.75rem; background-color: #ffffff; position: relative; overflow: hidden;">
+                <div class="flex-between" style="flex-wrap: wrap; gap: 2rem;">
+                    <div style="max-width: 780px;">
+                        <span class="badge badge-success" style="margin-bottom: 1rem; font-size: 0.8rem;">
+                            AI Vision &amp; OSRM Road Routing Active
+                        </span>
+                        <h1 style="font-size: 2.25rem; margin-bottom: 0.85rem; line-height: 1.15; color: #0f172a;">
+                            AI Smart Bin Analyzer &amp; Road Route Dispatch Platform
+                        </h1>
+                        <p style="font-size: 1.05rem; line-height: 1.6; margin-bottom: 1.75rem; color: var(--text-secondary); font-weight: 500;">
+                            Automated waste classification with Gemini Flash vision intelligence, rule-based priority dispatching, and street-following road navigation for municipal cleaners across Bhubaneswar.
+                        </p>
+                        <div style="display: flex; gap: 0.85rem; flex-wrap: wrap;">
+                            <a href="/pages/login.html" class="btn btn-primary" style="padding: 0.75rem 1.4rem; font-size: 1rem;">
+                                Demo Logins (1-Click)
+                            </a>
+                            <a href="/pages/smart-bin.html" class="btn btn-secondary" style="padding: 0.75rem 1.4rem; font-size: 1rem;">
+                                Global Smart Bin Map
+                            </a>
+                            <a href="/pages/user-dashboard.html" class="btn btn-secondary" style="padding: 0.75rem 1.4rem; font-size: 1rem;">
+                                Citizen Portal
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Live System Status Card -->
+                    <div style="min-width: 250px; background-color: #f8fafc; border: 2px solid #0f172a; border-radius: var(--radius-sm); padding: 1.4rem;">
+                        <div style="font-size: 0.8rem; color: #0f172a; text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 800;">
+                            System Status
+                        </div>
+                        <div style="font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 700;">
+                            <span style="width: 10px; height: 100%; height: 10px; background-color: #10b981; border-radius: 50%;"></span>
+                            <span>Backend: <strong>Port 5000</strong></span>
+                        </div>
+                        <div style="font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 700;">
+                            <span style="width: 10px; height: 10px; background-color: #10b981; border-radius: 50%;"></span>
+                            <span>MongoDB Atlas: <strong>Connected</strong></span>
+                        </div>
+                        <div style="font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 700;">
+                            <span style="width: 10px; height: 10px; background-color: #0284c7; border-radius: 50%;"></span>
+                            <span>Vision: <strong>Gemini Flash</strong></span>
+                        </div>
+                        <div style="font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 700;">
+                            <span style="width: 10px; height: 10px; background-color: #059669; border-radius: 50%;"></span>
+                            <span>Routing: <strong>OSRM Road Engine</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Role Workflows -->
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                
+                <!-- Citizen User Card -->
+                <div class="card card-dark-border" style="padding: 1.75rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+                        <span class="badge badge-user">Citizen Role</span>
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #047857;">user@gmail.com</span>
+                    </div>
+                    <h3 style="margin-bottom: 0.5rem; font-size: 1.3rem; color: #0f172a;">Citizen Waste Reporting</h3>
+                    <p style="font-size: 0.925rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.25rem;">
+                        Upload bin photos, fetch GPS coordinates, and view AI classifications. Track your reported bins live through the 4-step collection pipeline.
+                    </p>
+                    <a href="/pages/user-dashboard.html" class="btn btn-secondary btn-sm" style="font-weight: 800;">
+                        Open Citizen Portal &rarr;
+                    </a>
+                </div>
+
+                <!-- Admin Card -->
+                <div class="card card-dark-border" style="padding: 1.75rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+                        <span class="badge badge-admin">Admin Role</span>
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #991b1b;">admin@gmail.com</span>
+                    </div>
+                    <h3 style="margin-bottom: 0.5rem; font-size: 1.3rem; color: #0f172a;">Priority Engine &amp; Dispatch</h3>
+                    <p style="font-size: 0.925rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.25rem;">
+                        Live priority scoring queue based on fill %, overflow status, and wait time. Assign tasks to cleaners with 1-click MongoDB synchronization.
+                    </p>
+                    <a href="/pages/admin-priority.html" class="btn btn-secondary btn-sm" style="font-weight: 800;">
+                        Open Priority Console &rarr;
+                    </a>
+                </div>
+
+                <!-- Cleaner Card -->
+                <div class="card card-dark-border" style="padding: 1.75rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+                        <span class="badge badge-cleaner">Cleaner Role</span>
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #0369a1;">cleaner@gmail.com</span>
+                    </div>
+                    <h3 style="margin-bottom: 0.5rem; font-size: 1.3rem; color: #0f172a;">Road-Optimized Route Navigation</h3>
+                    <p style="font-size: 0.925rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.25rem;">
+                        Street-snapped route navigation starting from Central Depot. Cleaners update status in real-time and reset bin fill percentages.
+                    </p>
+                    <a href="/pages/cleaner-tasks.html" class="btn btn-secondary btn-sm" style="font-weight: 800;">
+                        Open Cleaner Console &rarr;
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Waste Operations Platform • DevStack</div>
+            <div>MongoDB Atlas Synchronized</div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+</html>

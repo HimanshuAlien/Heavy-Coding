@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Portal & Smart Dustbin Locator - DevStack</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+
+    <style>
+        #user-map {
+            height: 520px;
+            width: 100%;
+            border-radius: var(--radius-sm);
+            border: 2px solid #0f172a;
+            z-index: 1;
+        }
+
+        .category-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            border: 2px solid #0f172a;
+            background: #ffffff;
+            color: #0f172a;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .category-pill:hover, .category-pill.active {
+            background: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn {
+            padding: 0.45rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            border: 1.5px solid #0f172a;
+            background: #ffffff;
+            color: #0f172a;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .tab-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Citizen Portal</span>
+            </a>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <!-- Injected dynamically by main.js -->
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Page Title Bar -->
+            <div class="flex-between" style="margin-bottom: 1.25rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                    <h1 style="font-size: 1.6rem; margin: 0; color: #0f172a;">
+                        Welcome, <span id="user-display-name">Citizen</span>
+                    </h1>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px;">
+                        Interactive Smart Waste Map • 300m On-Site Maintenance & Cleaning Dispatch • Nearest Bin Locator
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="openReportModal()" style="font-weight: 800; padding: 0.5rem 1.25rem;">
+                        📷 Report New Waste Bin
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="loadAllCampusData()" style="border: 1.5px solid #0f172a; font-weight: 700;">
+                        🔄 Refresh Map
+                    </button>
+                </div>
+            </div>
+
+            <!-- FEATURE: Smart Dustbin Locator Bar -->
+            <div class="card card-dark-border" style="padding: 1.15rem; margin-bottom: 1.5rem; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">
+                <div class="flex-between" style="margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--primary);">
+                            🧭 Instant Smart Dustbin Locator
+                        </div>
+                        <h2 style="font-size: 1.15rem; margin: 0; color: #0f172a;">
+                            Holding Waste? Find Nearest Matching Dustbin:
+                        </h2>
+                    </div>
+                    <div id="locator-range-toggle" style="font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
+                        <input type="checkbox" id="chk-demo-override" style="cursor: pointer;">
+                        <label for="chk-demo-override" style="cursor: pointer; color: #64748b;">Demo Mode (Bypass 300m Range)</label>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                    <button class="category-pill" onclick="locateNearestBin('plastic')" id="cat-plastic">
+                        🧴 Plastic / Recyclable
+                    </button>
+                    <button class="category-pill" onclick="locateNearestBin('solid')" id="cat-solid">
+                        🥫 Solid / Metal &amp; Cans
+                    </button>
+                    <button class="category-pill" onclick="locateNearestBin('liquid')" id="cat-liquid">
+                        🥗 Liquid / Wet Food &amp; Organic
+                    </button>
+                    <button class="category-pill" onclick="locateNearestBin('paper')" id="cat-paper">
+                        📦 Paper &amp; Cardboard
+                    </button>
+                    <button class="category-pill" onclick="clearNavigationRoute()" id="cat-clear" style="display: none; border-color: #dc2626; color: #dc2626;">
+                        ✕ Clear Route
+                    </button>
+                </div>
+
+                <!-- Active Navigation HUD Banner -->
+                <div id="locator-hud" style="display: none; margin-top: 0.75rem; padding: 0.75rem 1rem; background: #ffffff; border: 2px solid #0f172a; border-radius: 8px; animation: pulse-danger 2s infinite;">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Metrics Bar -->
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.85rem; margin-bottom: 1.5rem;">
+                <div class="card card-dark-border" style="padding: 0.85rem;">
+                    <div class="metric-label">Campus Smart Bins</div>
+                    <div id="stat-total-campus-bins" class="metric-number" style="color: #0f172a;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 0.85rem; background-color: var(--success-bg); border-color: #86efac;">
+                    <div class="metric-label" style="color: #166534;">Operational Bins</div>
+                    <div id="stat-operational-bins" class="metric-number" style="color: #166534;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 0.85rem; background-color: var(--danger-bg); border-color: #fca5a5;">
+                    <div class="metric-label" style="color: #991b1b;">Broken / Missing</div>
+                    <div id="stat-broken-bins" class="metric-number" style="color: #991b1b;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 0.85rem; background-color: var(--warning-bg); border-color: #fde68a;">
+                    <div class="metric-label" style="color: #92400e;">My Submitted Reports</div>
+                    <div id="user-stat-total" class="metric-number" style="color: #92400e;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 0.85rem; background-color: #f0fdf4; border-color: #86efac;">
+                    <div class="metric-label" style="color: #166534;">🌱 My Green Points</div>
+                    <div id="user-stat-green-points" class="metric-number" style="color: #166534;">100 pts</div>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout: Left (Map with Tab Switcher) + Right (Reports & Maintenance List) -->
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.25rem; align-items: start;">
+                
+                <!-- Left Column: Interactive Map & 300m Actions -->
+                <div class="card card-dark-border" style="padding: 1.25rem;">
+                    <div class="flex-between" style="margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <div style="display: flex; gap: 0.4rem;">
+                            <button class="tab-btn active" id="tab-all-bins" onclick="switchMapView('all')">
+                                🌐 All Campus Dustbins
+                            </button>
+                            <button class="tab-btn" id="tab-my-reports" onclick="switchMapView('mine')">
+                                📋 My Reports
+                            </button>
+                        </div>
+                        <div style="font-size: 0.78rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 0.3rem;">
+                            <span style="display: inline-block; width: 9px; height: 9px; background: #059669; border-radius: 50%;"></span>
+                            <span>Click any bin to Request / Report</span>
+                        </div>
+                    </div>
+
+                    <!-- Leaflet Map Container -->
+                    <div id="user-map"></div>
+
+                    <div style="margin-top: 0.75rem; font-size: 0.78rem; color: var(--text-secondary); display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <span>🟢 Operational (&lt;80%)</span>
+                        <span>🔴 Critical / Full (&ge;80%)</span>
+                        <span>⚠️ Broken / Damaged</span>
+                        <span>🚨 Missing / Lost</span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Reports & Maintenance Status -->
+                <div>
+                    <div class="flex-between" style="margin-bottom: 0.75rem;">
+                        <h2 style="font-size: 1.15rem; margin: 0;">Recent Submissions &amp; Status</h2>
+                    </div>
+
+                    <!-- Reports Timeline Container -->
+                    <div id="my-reports-list">
+                        <!-- Injected dynamically by user-dashboard.js -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Minimalist Weekly Citizen Green Leaderboard -->
+            <div class="card card-dark-border" style="margin-top: 1.5rem; padding: 1.25rem;">
+                <div class="flex-between" style="margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #166534;">
+                            🌱 Citizen Eco Impact &amp; Weekly Rewards (+10 pts / verified bin)
+                        </div>
+                        <h2 style="font-size: 1.2rem; margin: 0; color: #0f172a;">
+                            🏆 Campus Green Points Leaderboard
+                        </h2>
+                    </div>
+                    <div style="font-size: 0.8rem; font-weight: 800; background: #fef9c3; border: 1.5px solid #fde047; padding: 0.35rem 0.75rem; border-radius: 6px; color: #854d0e;">
+                        🎁 Weekly Winner Prize: Campus Eco-Kit &amp; ₹500 Green Cafeteria Voucher
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #0f172a; color: #ffffff;">
+                                <th style="padding: 0.6rem 0.8rem; text-align: left; font-size: 0.75rem;">Rank</th>
+                                <th style="padding: 0.6rem 0.8rem; text-align: left; font-size: 0.75rem;">Citizen Name</th>
+                                <th style="padding: 0.6rem 0.8rem; text-align: center; font-size: 0.75rem;">Verified Bins</th>
+                                <th style="padding: 0.6rem 0.8rem; text-align: right; font-size: 0.75rem;">Green Points</th>
+                                <th style="padding: 0.6rem 0.8rem; text-align: center; font-size: 0.75rem;">Status &amp; Reward</th>
+                            </tr>
+                        </thead>
+                        <tbody id="citizen-leaderboard-tbody">
+                            <!-- Injected dynamically by user-dashboard.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 1. 3-Layer Smart Report & Segregation Wizard Modal -->
+    <div id="report-modal" class="modal-overlay" style="display: none;">
+        <div class="card card-dark-border" style="width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; padding: 1.5rem;">
+            
+            <div class="flex-between" style="margin-bottom: 1rem; border-bottom: 1.5px solid #0f172a; padding-bottom: 0.6rem;">
+                <div>
+                    <h3 style="font-size: 1.25rem; margin: 0; color: #0f172a;">
+                        📷 Report Waste Bin &amp; Segregation Audit
+                    </h3>
+                    <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;">
+                        3-Step Multimodal Verification &amp; AI Vision Analysis
+                    </div>
+                </div>
+                <button type="button" onclick="closeReportModal()" style="background: none; border: none; font-size: 1.25rem; color: #0f172a; font-weight: 800; cursor: pointer;">✕</button>
+            </div>
+
+            <!-- Wizard Step Indicator Header -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; margin-bottom: 1.25rem; text-align: center;">
+                <div id="step-pill-1" style="padding: 0.4rem 0.2rem; border-radius: 4px; font-size: 0.72rem; font-weight: 800; background: #0f172a; color: #ffffff;">
+                    1. Photo &amp; GPS
+                </div>
+                <div id="step-pill-2" style="padding: 0.4rem 0.2rem; border-radius: 4px; font-size: 0.72rem; font-weight: 800; background: #e2e8f0; color: #64748b;">
+                    2. 4 Segregation Qs
+                </div>
+                <div id="step-pill-3" style="padding: 0.4rem 0.2rem; border-radius: 4px; font-size: 0.72rem; font-weight: 800; background: #e2e8f0; color: #64748b;">
+                    3. Remarks &amp; Submit
+                </div>
+            </div>
+
+            <form id="user-report-form">
+                
+                <!-- ==================== LAYER 1: Photo & GPS ==================== -->
+                <div id="wizard-step-1">
+                    <!-- 1-Click Samples -->
+                    <div class="info-box" style="background-color: var(--bg-surface-raised); border: 1px solid var(--border); margin-bottom: 1rem;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.35rem; font-weight: 700;">Demo Photo Samples:</div>
+                        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadUserSample('mixed')" style="border: 1px solid #0f172a; font-weight: 700; font-size: 0.75rem;">Mixed (87%)</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadUserSample('overflow')" style="border: 1px solid #0f172a; font-weight: 700; font-size: 0.75rem;">Overflow (95%)</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadUserSample('plastic')" style="border: 1px solid #0f172a; font-weight: 700; font-size: 0.75rem;">Plastic (45%)</button>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload Zone -->
+                    <div class="form-group">
+                        <label class="form-label">1. Bin Photo (AI Verified)</label>
+                        <div class="drop-zone" id="user-drop-zone" onclick="document.getElementById('user-image-input').click()">
+                            <div id="user-drop-text">
+                                <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a;">Click to upload photo</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Gemini Flash AI will validate genuine waste</div>
+                            </div>
+                            <div id="user-preview-container" style="display: none;">
+                                <img id="user-image-preview" src="" alt="Preview" style="max-height: 140px; width: 100%; object-fit: cover; border-radius: var(--radius-sm);">
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Click to change photo</div>
+                            </div>
+                        </div>
+                        <input type="file" id="user-image-input" accept="image/*" style="display: none;">
+                    </div>
+
+                    <!-- Coordinates & Location -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="user-lat">Latitude</label>
+                            <input type="number" step="any" id="user-lat" class="form-input" value="20.3537" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="user-lng">Longitude</label>
+                            <input type="number" step="any" id="user-lng" class="form-input" value="85.8170" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="flex-between" style="margin-bottom: 0.35rem;">
+                            <label class="form-label" for="user-landmark" style="margin-bottom: 0;">2. Landmark / Area</label>
+                            <button type="button" id="user-gps-btn" class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.75rem; border: 1px solid #0f172a;">
+                                Use GPS
+                            </button>
+                        </div>
+                        <input type="text" id="user-landmark" class="form-input" placeholder="e.g. Campus 3 Food Court, KIIT" value="Campus 3 Food Court, KIIT" required>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+                        <button type="button" onclick="goToWizardStep(2)" class="btn btn-primary" style="flex: 1; font-weight: 800;">
+                            Next: Segregation Survey (Step 2) →
+                        </button>
+                        <button type="button" onclick="closeReportModal()" class="btn btn-secondary" style="border: 1px solid #0f172a; font-weight: 800;">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== LAYER 2: 4 Segregation Questions ==================== -->
+                <div id="wizard-step-2" style="display: none;">
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.6rem 0.8rem; margin-bottom: 1rem; font-size: 0.82rem; color: #166534;">
+                        <strong>🔍 Source Segregation Survey</strong><br>
+                        Answer 4 quick checks. Gemini Flash will cross-audit your answers with image pixels!
+                    </div>
+
+                    <!-- Question 1: Plastic -->
+                    <div class="form-group" style="margin-bottom: 0.9rem;">
+                        <label class="form-label" style="font-size: 0.85rem;">Q1. Is there Plastic &amp; Packaging waste visible?</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-plastic" value="none"> ⚪ None
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-plastic" value="some" checked> 🟡 Some (10-30%)
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-plastic" value="high"> 🔴 High (50%+)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 2: Organic -->
+                    <div class="form-group" style="margin-bottom: 0.9rem;">
+                        <label class="form-label" style="font-size: 0.85rem;">Q2. Is there Wet Food / Organic waste present?</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-organic" value="none"> ⚪ None
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-organic" value="some" checked> 🟡 Some (10-30%)
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-organic" value="high"> 🔴 High (50%+)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 3: Paper -->
+                    <div class="form-group" style="margin-bottom: 0.9rem;">
+                        <label class="form-label" style="font-size: 0.85rem;">Q3. Are there Paper printouts or Cardboard boxes?</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-paper" value="none" checked> ⚪ None
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-paper" value="some"> 🟡 Some (10-30%)
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-paper" value="high"> 🔴 High (50%+)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Question 4: Metal / Hazardous -->
+                    <div class="form-group" style="margin-bottom: 0.9rem;">
+                        <label class="form-label" style="font-size: 0.85rem;">Q4. Are there Metal cans, Glass, or Hazardous items?</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-metal" value="none" checked> ⚪ None
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-metal" value="some"> 🟡 Some
+                            </label>
+                            <label class="category-pill" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                                <input type="radio" name="survey-metal" value="high"> 🔴 High
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+                        <button type="button" onclick="goToWizardStep(1)" class="btn btn-secondary" style="border: 1px solid #0f172a; font-weight: 800;">
+                            ← Back
+                        </button>
+                        <button type="button" onclick="goToWizardStep(3)" class="btn btn-primary" style="flex: 1; font-weight: 800;">
+                            Next: Remarks &amp; AI Audit (Step 3) →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== LAYER 3: Observed Items, Remarks & Submit ==================== -->
+                <div id="wizard-step-3" style="display: none;">
+                    <div class="form-group" style="margin-bottom: 0.9rem;">
+                        <label class="form-label" style="font-size: 0.85rem;">Specific Waste Items Observed (Select all that apply):</label>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <label class="category-pill" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+                                <input type="checkbox" name="observed-items" value="Plastic Bottles"> 🧴 PET Bottles
+                            </label>
+                            <label class="category-pill" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+                                <input type="checkbox" name="observed-items" value="Food Leftovers" checked> 🥗 Food Scraps
+                            </label>
+                            <label class="category-pill" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+                                <input type="checkbox" name="observed-items" value="Cardboard Box"> 📦 Cardboard Box
+                            </label>
+                            <label class="category-pill" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+                                <input type="checkbox" name="observed-items" value="Drink Cups" checked> 🥤 Drink Cups
+                            </label>
+                            <label class="category-pill" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+                                <input type="checkbox" name="observed-items" value="Aluminum Cans"> 🥫 Aluminum Cans
+                            </label>
+                            <label class="category-pill" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;">
+                                <input type="checkbox" name="observed-items" value="Liquid Spills"> 💧 Base Spills
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0.9rem;">
+                        <label class="form-label" for="citizen-remarks" style="font-size: 0.85rem;">On-Site Remarks / What do you see?</label>
+                        <textarea id="citizen-remarks" class="form-input" rows="2" placeholder="e.g. Heavy rush outside cafeteria, plastic drink bottles mixed with food waste."></textarea>
+                    </div>
+
+                    <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 6px; padding: 0.65rem 0.85rem; font-size: 0.78rem; color: #1e40af; margin-bottom: 0.9rem;">
+                        <strong>🤖 Gemini Flash Multimodal Verification:</strong><br>
+                        AI will fuse your photo with your survey answers to calculate the official segregation score. Fake or non-waste images will be rejected!
+                    </div>
+
+                    <!-- AI Rejection Error Banner -->
+                    <div id="user-report-error" style="display: none;"></div>
+
+                    <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+                        <button type="button" onclick="goToWizardStep(2)" class="btn btn-secondary" style="border: 1px solid #0f172a; font-weight: 800;">
+                            ← Back
+                        </button>
+                        <button type="submit" id="user-submit-btn" class="btn btn-primary" style="flex: 1; font-weight: 800; background-color: #059669; border-color: #059669;">
+                            🚀 Analyze &amp; Publish to Map
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- 2. Report Broken / Missing Modal (300m Range) -->
+    <div id="damage-modal" class="modal-overlay" style="display: none;">
+        <div class="card card-dark-border" style="width: 100%; max-width: 480px; padding: 1.5rem;">
+            
+            <div class="flex-between" style="margin-bottom: 1.15rem; border-bottom: 1.5px solid #0f172a; padding-bottom: 0.6rem;">
+                <h3 style="font-size: 1.25rem; margin: 0; color: #991b1b;">
+                    🔴 Report Dustbin Broken or Missing
+                </h3>
+                <button type="button" onclick="closeDamageModal()" style="background: none; border: none; font-size: 1.25rem; color: #0f172a; font-weight: 800; cursor: pointer;">✕</button>
+            </div>
+
+            <form id="damage-report-form">
+                <input type="hidden" id="damage-bin-id">
+
+                <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 0.65rem 0.85rem; margin-bottom: 1rem; font-size: 0.85rem; color: #991b1b;">
+                    Reporting Issue for Smart Bin: <strong id="damage-bin-id-display">B101</strong>
+                    <div id="damage-distance-display" style="font-size: 0.75rem; margin-top: 2px; color: #7f1d1d;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="damage-issue-type">Specific Issue Type</label>
+                    <select id="damage-issue-type" class="form-input" style="font-weight: 700;">
+                        <option value="Broken">Broken Lid / Pedal / Casing</option>
+                        <option value="Missing">Dustbin Missing / Stolen from Site</option>
+                        <option value="Vandalized">Vandalized / Tipped Over</option>
+                        <option value="Lid Jammed">Lid Jammed / Inaccessible</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="damage-description">Description / Notes</label>
+                    <textarea id="damage-description" class="form-input" rows="3" placeholder="e.g. Lid hinge is snapped, cannot be opened safely." required></textarea>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+                    <button type="submit" id="damage-submit-btn" class="btn btn-primary" style="flex: 1; background-color: #dc2626; border-color: #dc2626; font-weight: 800;">
+                        🔴 Submit Issue Report
+                    </button>
+                    <button type="button" onclick="closeDamageModal()" class="btn btn-secondary" style="border: 1px solid #0f172a; font-weight: 800;">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Waste Management • Citizen Portal</div>
+            <div>Powered by Gemini Flash, OSRM &amp; MongoDB Atlas</div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Scripts -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/user-dashboard.js"></script>
+</body>
+</html>

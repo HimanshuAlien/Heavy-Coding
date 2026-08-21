@@ -1,0 +1,234 @@
+/* ==========================================================================
+   UI COMPONENTS (White & Emerald Green + Deep Slate Theme with Large Text)
+   ========================================================================== */
+
+/* Navbar */
+.navbar {
+    background-color: var(--bg-nav);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0.95rem 0;
+}
+
+.nav-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nav-brand {
+    font-size: 1.25rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+
+.nav-brand .brand-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.65rem;
+    background-color: rgba(5, 150, 105, 0.25);
+    color: #34d399;
+    border: 1.5px solid rgba(5, 150, 105, 0.5);
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 0.6rem;
+}
+
+.nav-link {
+    color: #cbd5e1;
+    font-size: 0.925rem;
+    font-weight: 600;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-sm);
+    transition: color var(--transition), background-color var(--transition);
+}
+
+.nav-link:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-link.active {
+    color: #ffffff;
+    background-color: rgba(5, 150, 105, 0.35);
+    border: 1.5px solid rgba(5, 150, 105, 0.6);
+    font-weight: 700;
+}
+
+/* Buttons (Larger & Bolder) */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    font-size: 0.95rem;
+    padding: 0.65rem 1.3rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+    text-decoration: none;
+    line-height: 1.3;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.45);
+}
+
+.btn-secondary {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 2px solid #0f172a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-surface-raised);
+}
+
+.btn-danger {
+    background-color: var(--danger-bg);
+    color: #991b1b;
+    border-color: #f87171;
+}
+
+.btn-danger:hover {
+    background-color: var(--danger);
+    color: #ffffff;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Forms & Inputs */
+.form-group {
+    margin-bottom: 1.25rem;
+    text-align: left;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin-bottom: 0.45rem;
+    color: #0f172a;
+}
+
+.form-input, .form-select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background-color: var(--bg-input);
+    border: 2px solid #0f172a;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+}
+
+/* Badges (Larger & Bolder) */
+.badge {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    border: 1.5px solid transparent;
+    letter-spacing: 0.03em;
+}
+
+.badge-user {
+    background-color: var(--primary-subtle);
+    color: #047857;
+    border-color: #34d399;
+}
+
+.badge-admin {
+    background-color: var(--danger-bg);
+    color: #991b1b;
+    border-color: #f87171;
+}
+
+.badge-cleaner {
+    background-color: var(--accent-subtle);
+    color: #0369a1;
+    border-color: #38bdf8;
+}
+
+.badge-success {
+    background-color: var(--success-bg);
+    color: #166534;
+    border-color: #4ade80;
+}
+
+.badge-warning {
+    background-color: var(--warning-bg);
+    color: #92400e;
+    border-color: #fbbf24;
+}
+
+/* Leaflet Map Popup Styling */
+.leaflet-popup-content-wrapper {
+    background: #ffffff !important;
+    border: 2px solid #0f172a !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+    padding: 0 !important;
+}
+
+.leaflet-popup-content {
+    margin: 12px 14px !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+/* Footer */
+.footer {
+    background-color: #ffffff;
+    border-top: 2px solid var(--border);
+    padding: 1.75rem 0;
+    margin-top: auto;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}

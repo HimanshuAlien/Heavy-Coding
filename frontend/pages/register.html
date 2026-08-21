@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Smart Waste Operations</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+    <link rel="stylesheet" href="/assets/css/auth.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Waste Operations</span>
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/index.html" class="nav-link">Home</a></li>
+                    <li><a href="/pages/smart-bin.html" class="nav-link">Smart Bins</a></li>
+                    <li><a href="/pages/login.html" class="nav-link">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content / Auth Container -->
+    <main class="main-content flex-center">
+        <div class="auth-card">
+            
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p>Register as a citizen reporter, cleaner, or administrator</p>
+            </div>
+
+            <!-- Error / Alert Message Container -->
+            <div id="auth-alert" style="display: none;"></div>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input 
+                        type="text" 
+                        id="name" 
+                        class="form-input" 
+                        placeholder="John Doe" 
+                        required 
+                        autocomplete="name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        class="form-input" 
+                        placeholder="user@example.com" 
+                        required 
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password (min. 3 characters)</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="form-input" 
+                        placeholder="••••••••" 
+                        required 
+                        minlength="3"
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="role">Account Role</label>
+                    <select id="role" class="form-select">
+                        <option value="user" selected>Citizen User</option>
+                        <option value="cleaner">Route Planner / Cleaner</option>
+                        <option value="admin">System Administrator</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block" style="margin-top: 1.5rem; padding: 0.75rem; font-size: 1rem; font-weight: 800;">
+                    Create Account &amp; Proceed
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="/pages/login.html">Sign in here</a></p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Waste Management Platform</div>
+            <div>MongoDB Authentication Active</div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+</html>

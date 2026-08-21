@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleaner Live GPS Route &amp; Auto-Proximity Radar</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+
+    <style>
+        #cleaner-map {
+            height: 580px;
+            width: 100%;
+            border-radius: var(--radius-sm);
+            border: 2px solid #0f172a;
+            z-index: 10;
+        }
+
+        .sim-control-bar {
+            background-color: #ffffff;
+            border: 2px solid #0f172a;
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(15, 23, 42, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        @keyframes pulse-truck {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Cleaner Route</span>
+            </a>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <!-- Populated dynamically by main.js -->
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Full-Width Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Page Title Bar with Green Points & Demo Trigger -->
+            <div class="flex-between" style="margin-bottom: 1.25rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                    <h1 style="font-size: 1.6rem; margin: 0; color: #0f172a;">
+                        <span id="cleaner-name-display">Rahul Sharma</span>: Live Route &amp; Proximity Console
+                    </h1>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                    <button class="btn btn-primary btn-sm" onclick="scanNearbyRadarNow()" style="font-weight: 800; background-color: #059669; border-color: #059669;">
+                        📡 Scan Proximity Radar
+                    </button>
+                    <button class="btn btn-secondary btn-sm" onclick="loadCleanerTasks()" style="border: 1.5px solid #0f172a; font-weight: 800;">
+                        Sync Tasks
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feature 3: Cleaner Green Rewards & Performance Bar -->
+            <div class="card card-dark-border" style="background-color: #0f172a; color: #ffffff; padding: 1.15rem 1.5rem; margin-bottom: 1.25rem;">
+                <div class="flex-between" style="flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem;">
+                        <span style="font-size: 2rem;">🏅</span>
+                        <div>
+                            <div style="font-size: 0.78rem; text-transform: uppercase; color: #94a3b8; font-weight: 800;">Cleaner Green Action Score</div>
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #34d399; line-height: 1.1;">
+                                <span id="cleaner-green-points">400</span> Green Points
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 800; text-transform: uppercase;">Emergency Detours Taken</div>
+                            <div id="cleaner-emergencies-count" style="font-size: 1.2rem; font-weight: 900; color: #f59e0b;">3</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 800; text-transform: uppercase;">Predicted Overflows Prevented</div>
+                            <div id="cleaner-prevented-count" style="font-size: 1.2rem; font-weight: 900; color: #38bdf8;">2</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Proximity Radar Alert HUD Banner (Auto On-The-Way Claim) -->
+            <div id="radar-hud-banner" style="display: none;"></div>
+
+            <!-- Arrival Detection Alert Banner (<50m) -->
+            <div id="arrival-banner" style="display: none;"></div>
+
+            <!-- Dynamic Re-route Notification Banner -->
+            <div id="reroute-banner" style="display: none;"></div>
+
+            <!-- Cleaner Metrics Bar -->
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="card card-dark-border" style="padding: 1rem;">
+                    <div class="metric-label">Assigned Stops</div>
+                    <div id="cleaner-stat-total" class="metric-number" style="color: #0f172a;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 1rem; background-color: var(--danger-bg); border-color: #fca5a5;">
+                    <div class="metric-label" style="color: #991b1b;">Critical Priority</div>
+                    <div id="cleaner-stat-critical" class="metric-number" style="color: #991b1b;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 1rem; background-color: var(--warning-bg); border-color: #fde68a;">
+                    <div class="metric-label" style="color: #92400e;">Remaining to Collect</div>
+                    <div id="cleaner-stat-remaining" class="metric-number" style="color: #92400e;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 1rem; background-color: var(--success-bg); border-color: #86efac;">
+                    <div class="metric-label" style="color: #166534;">Completed Collections</div>
+                    <div id="cleaner-stat-collected" class="metric-number" style="color: #166534;">0</div>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout: Left (Tasks List) + Right (Route Map & Live GPS Controls) -->
+            <div style="display: grid; grid-template-columns: 460px 1fr; gap: 1.25rem; align-items: start;">
+                
+                <!-- Left Column: Tasks List -->
+                <div class="card card-dark-border" style="padding: 1.25rem;">
+                    <div class="flex-between" style="margin-bottom: 1rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.5rem;">
+                        <h2 style="font-size: 1.2rem; margin: 0; color: #0f172a;">My Collection Sequence</h2>
+                        <span style="font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Priority Order</span>
+                    </div>
+
+                    <!-- Tasks List Container -->
+                    <div id="cleaner-tasks-list" style="max-height: 650px; overflow-y: auto; padding-right: 4px;">
+                        <!-- Injected dynamically by cleaner-tasks.js -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Leaflet Route Map & Live GPS Simulation -->
+                <div>
+                    
+                    <!-- Live GPS Drive Control Bar -->
+                    <div class="sim-control-bar">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <button id="btn-sim-play" class="btn btn-primary btn-sm" style="font-weight: 800; padding: 0.45rem 1rem; background-color: #059669; border-color: #059669;">
+                                ▶ Start Live GPS Drive
+                            </button>
+                            <button id="btn-sim-reset" class="btn btn-secondary btn-sm" style="font-weight: 800; border: 1.5px solid #0f172a;">
+                                🔄 Reset to Depot
+                            </button>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="font-size: 0.82rem; font-weight: 800; color: #0f172a;">
+                                Speed:
+                                <select id="sim-speed-select" style="font-weight: 800; padding: 2px 6px; border: 1.5px solid #0f172a; border-radius: 4px; margin-left: 4px;">
+                                    <option value="1" selected>1x Normal</option>
+                                    <option value="2">2x Fast</option>
+                                    <option value="4">4x Turbo</option>
+                                </select>
+                            </div>
+                            <div id="sim-status-badge" style="font-size: 0.85rem; font-weight: 900; color: #475569;">
+                                ⚪ Idle at Depot
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leaflet Route Map Card -->
+                    <div class="card card-dark-border" style="padding: 1.25rem;">
+                        <div class="flex-between" style="margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+                            <h2 style="font-size: 1.2rem; margin: 0; color: #0f172a;">Live Road Trail &amp; Radar Map</h2>
+
+                            <!-- Route Metrics -->
+                            <div style="display: flex; gap: 0.5rem; font-size: 0.85rem;">
+                                <div class="info-box box-dark" style="padding: 0.35rem 0.75rem; flex-direction: row; gap: 0.4rem; align-items: center;">
+                                    <span class="info-box-label" style="margin-bottom: 0;">Stops:</span>
+                                    <span id="route-stops" style="font-weight: 800; color: #fff;">0</span>
+                                </div>
+                                <div class="info-box box-dark" style="padding: 0.35rem 0.75rem; flex-direction: row; gap: 0.4rem; align-items: center;">
+                                    <span class="info-box-label" style="margin-bottom: 0;">Distance:</span>
+                                    <span id="route-distance" style="font-weight: 800; color: #34d399;">0.0 km</span>
+                                </div>
+                                <div class="info-box box-dark" style="padding: 0.35rem 0.75rem; flex-direction: row; gap: 0.4rem; align-items: center;">
+                                    <span class="info-box-label" style="margin-bottom: 0;">Est. Time:</span>
+                                    <span id="route-time" style="font-weight: 800; color: #38bdf8;">~0 min</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Map Container -->
+                        <div id="cleaner-map"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Waste Management • Cleaner Operations Console</div>
+            <div>Live GPS Trail &amp; Radar Proximity Engine Active</div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- App Scripts -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/cleaner-tasks.js"></script>
+</body>
+</html>

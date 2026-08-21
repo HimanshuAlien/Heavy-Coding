@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priority Dispatch &amp; AI Explainability | Smart Waste Management</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+
+    <style>
+        .filter-tab {
+            background-color: #ffffff;
+            border: 1.5px solid #0f172a;
+            border-radius: var(--radius-sm);
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-tab.active {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .formula-tag-pill {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Admin Dispatch</span>
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/index.html" class="nav-link">Home</a></li>
+                    <li><a href="/pages/smart-bin.html" class="nav-link">Smart Bins</a></li>
+                    <li><a href="/pages/admin-priority.html" class="nav-link active">Priority &amp; Dispatch</a></li>
+                    <li><a href="/pages/cleaner-tasks.html" class="nav-link">Cleaner Route</a></li>
+                    <li class="nav-auth-only" style="display: none;"><a href="/pages/user-dashboard.html" class="nav-link">Citizen Portal</a></li>
+                    <li class="nav-guest-only"><a href="/pages/login.html" class="btn btn-secondary btn-sm" style="font-weight: 800;">Login</a></li>
+                    <li class="nav-guest-only"><a href="/pages/register.html" class="btn btn-primary btn-sm" style="font-weight: 800;">Sign Up</a></li>
+                    <li class="nav-auth-only" style="display: none;"><button class="btn btn-secondary btn-sm logout-btn" style="font-weight: 800;">Logout</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Page Title Bar -->
+            <div class="flex-between" style="margin-bottom: 1.25rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                    <h1 style="font-size: 1.6rem; margin-bottom: 0.2rem; color: #0f172a;">Priority Dispatch &amp; AI Explainability Console</h1>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 500;">
+                        Transparent rule-based scoring formula with predictive urgency and instant cleaner dispatch
+                    </p>
+                </div>
+                <div>
+                    <button class="btn btn-secondary btn-sm" onclick="loadPriorityQueue()" style="border: 1.5px solid #0f172a; font-weight: 800;">
+                        Recalculate Priority
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metrics Bar -->
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="card card-dark-border" style="padding: 1rem; background-color: var(--warning-bg); border-color: #fde68a;">
+                    <div class="metric-label" style="color: #92400e;">Pending Collection</div>
+                    <div id="metric-pending" class="metric-number" style="color: #92400e;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 1rem; background-color: var(--danger-bg); border-color: #fca5a5;">
+                    <div class="metric-label" style="color: #991b1b;">Critical Priority</div>
+                    <div id="metric-critical" class="metric-number" style="color: #991b1b;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 1rem; background-color: #fef3c7; border-color: #fbbf24;">
+                    <div class="metric-label" style="color: #b45309;">🟡 Pred. Critical</div>
+                    <div id="metric-predicted" class="metric-number" style="color: #b45309;">0</div>
+                </div>
+
+                <div class="card card-dark-border" style="padding: 1rem; background-color: #eff6ff; border-color: #bfdbfe;">
+                    <div class="metric-label" style="color: #1e40af;">Available Cleaners</div>
+                    <div id="stat-cleaners-count" class="metric-number" style="color: #1e40af;">0</div>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout: Priority Queue Table (65%) + Assignment Console (35%) -->
+            <div style="display: grid; grid-template-columns: 1fr 410px; gap: 1.25rem; align-items: start;">
+                
+                <!-- Left Column: Priority Queue -->
+                <div class="card card-dark-border" style="padding: 1.25rem;">
+                    
+                    <div class="flex-between" style="margin-bottom: 1rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <h2 style="font-size: 1.2rem; margin: 0; color: #0f172a;">Priority Ranked Queue</h2>
+
+                        <!-- Filter Tabs -->
+                        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                            <button type="button" class="filter-tab active" data-filter="all">All</button>
+                            <button type="button" class="filter-tab" data-filter="pending">Pending</button>
+                            <button type="button" class="filter-tab" data-filter="critical">Critical Now</button>
+                            <button type="button" class="filter-tab" data-filter="predicted">🟡 Pred. Critical</button>
+                            <button type="button" class="filter-tab" data-filter="assigned">Assigned</button>
+                        </div>
+                    </div>
+
+                    <!-- Priority Queue Table -->
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #0f172a; color: #0f172a; font-size: 0.78rem; text-transform: uppercase; font-weight: 800;">
+                                    <th style="padding: 0.75rem 0.85rem;">Rank</th>
+                                    <th style="padding: 0.75rem 0.85rem;">Bin ID</th>
+                                    <th style="padding: 0.75rem 0.85rem;">Location</th>
+                                    <th style="padding: 0.75rem 0.85rem;">Fill Level</th>
+                                    <th style="padding: 0.75rem 0.85rem;">Condition</th>
+                                    <th style="padding: 0.75rem 0.85rem;">Score</th>
+                                    <th style="padding: 0.75rem 0.85rem;">Status</th>
+                                    <th style="padding: 0.75rem 0.85rem; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="priority-table-body">
+                                <!-- Populated dynamically by admin-priority.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Column: Dispatch & AI Explainability Console (Feature 4) -->
+                <div class="card card-dark-border" style="padding: 1.25rem;">
+                    <h2 style="font-size: 1.2rem; margin-bottom: 0.85rem; padding-bottom: 0.5rem; border-bottom: 2px solid #0f172a; color: #0f172a;">
+                        Task Assignment &amp; AI Explainability
+                    </h2>
+
+                    <!-- Empty State Placeholder -->
+                    <div id="assignment-placeholder" style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                        <div style="font-size: 1.05rem; font-weight: 800; margin-bottom: 0.25rem; color: #0f172a;">No Bin Selected</div>
+                        <div style="font-size: 0.85rem;">Click 'Select' on any row in the priority queue to view transparent scoring and assign a cleaner.</div>
+                    </div>
+
+                    <!-- Selected Bin Assignment Panel -->
+                    <div id="selected-bin-panel" style="display: none;">
+                        
+                        <div class="card card-dark-border" style="background-color: #ffffff; padding: 1.15rem; margin-bottom: 1rem;">
+                            <!-- Image Thumbnail Preview -->
+                            <div style="margin-bottom: 0.75rem; border-radius: 8px; overflow: hidden; border: 1.5px solid #0f172a;">
+                                <img id="sel-bin-image" src="" alt="Bin Image" style="width: 100%; height: 125px; object-fit: cover; display: none;">
+                            </div>
+
+                            <div class="flex-between" style="margin-bottom: 0.75rem; border-bottom: 1.5px solid var(--border); padding-bottom: 0.4rem;">
+                                <strong id="sel-bin-id" style="font-size: 1.4rem; color: #0f172a;">B103</strong>
+                                <span id="sel-status" class="badge badge-warning" style="font-size: 0.85rem;">Pending</span>
+                            </div>
+
+                            <!-- Structured Detail Boxes -->
+                            <div class="detail-box-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0.75rem;">
+                                <div class="info-box box-dark">
+                                    <span class="info-box-label">Waste Type</span>
+                                    <span id="sel-waste-type" class="info-box-value">Organic</span>
+                                </div>
+                                <div class="info-box box-danger">
+                                    <span class="info-box-label">Fill Level</span>
+                                    <span id="sel-fill" class="info-box-value">95%</span>
+                                </div>
+                                <div class="info-box box-danger">
+                                    <span class="info-box-label">Condition</span>
+                                    <span id="sel-condition" class="info-box-value">Critical</span>
+                                </div>
+                                <div class="info-box box-danger">
+                                    <span class="info-box-label">Overflow</span>
+                                    <span id="sel-overflow" class="info-box-value">Yes</span>
+                                </div>
+                            </div>
+
+                            <div class="info-box" style="background-color: var(--bg-surface-raised); border: 1.5px solid #0f172a; margin-bottom: 0.75rem;">
+                                <span class="info-box-label">Location Landmark</span>
+                                <span id="sel-address" style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">Central Hostel Complex</span>
+                            </div>
+
+                            <!-- Feature 4: Explainable Score Formula Tags -->
+                            <div style="background-color: #0f172a; color: #ffffff; border-radius: var(--radius-sm); padding: 0.75rem 0.9rem; margin-bottom: 0.75rem;">
+                                <div class="flex-between" style="margin-bottom: 0.4rem;">
+                                    <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #94a3b8;">Scoring Engine</span>
+                                    <span id="sel-score" style="font-size: 1.1rem; font-weight: 900; color: #34d399;">92 pts (Critical)</span>
+                                </div>
+                                <div id="sel-score-formula" style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                                    <!-- Populated dynamically by admin-priority.js -->
+                                </div>
+                            </div>
+
+                            <!-- Feature 4: AI Natural Language Explanation Box -->
+                            <div style="background-color: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: var(--radius-sm); padding: 0.75rem; font-size: 0.82rem;">
+                                <div style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #1e40af; margin-bottom: 0.2rem;">
+                                    🧠 AI Decision Explainability:
+                                </div>
+                                <div id="sel-explanation-text" style="color: #1e3a8a; line-height: 1.45; font-weight: 600;">
+                                    Scored based on high fill level, active overflow spillage, and long uncollected duration.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Current Assignment Indicator -->
+                        <div id="current-cleaner-info" style="display: none; background-color: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 1rem; font-size: 0.85rem;">
+                            <div style="color: #1e40af; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">Currently Assigned:</div>
+                            <div id="curr-cleaner-name" style="font-weight: 800; color: #1e40af; margin-top: 2px;">Cleaner Name</div>
+                        </div>
+
+                        <!-- Assignment Form -->
+                        <form id="assignment-form">
+                            <div class="form-group">
+                                <label class="form-label" for="cleaner-select">Select Cleaner / Route Planner</label>
+                                <select id="cleaner-select" class="form-select" style="border: 2px solid #0f172a;" required>
+                                    <!-- Populated dynamically from MongoDB -->
+                                </select>
+                            </div>
+
+                            <button type="submit" id="btn-assign-submit" class="btn btn-primary btn-block" style="padding: 0.75rem; font-weight: 800; font-size: 0.95rem; margin-top: 0.5rem;">
+                                Assign Cleaner to Task
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Open Maintenance, Damage & Citizen Cleaning Cases -->
+            <div class="card card-dark-border" style="padding: 1.25rem; margin-top: 1.5rem;">
+                <div class="flex-between" style="margin-bottom: 0.85rem; border-bottom: 2px solid #0f172a; padding-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <h2 style="font-size: 1.2rem; margin: 0; color: #991b1b; display: flex; align-items: center; gap: 0.4rem;">
+                            <span>🚨</span>
+                            <span>Open Maintenance &amp; Damage Cases</span>
+                        </h2>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">
+                            Broken lids, missing/stolen bins, and on-site citizen emergency cleaning calls
+                        </div>
+                    </div>
+                    <span id="maintenance-badge-count" class="badge badge-admin" style="background-color: #dc2626; color: #ffffff; font-size: 0.8rem; padding: 0.25rem 0.65rem;">
+                        0 Active Cases
+                    </span>
+                </div>
+
+                <div class="table-container" style="max-height: 320px; overflow-y: auto;">
+                    <table class="table" id="maintenance-cases-table">
+                        <thead>
+                            <tr>
+                                <th>Case ID</th>
+                                <th>Bin ID</th>
+                                <th>Issue Type</th>
+                                <th>Description / Citizen Note</th>
+                                <th>Location</th>
+                                <th>Reported By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="maintenance-cases-tbody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
+                                    No open maintenance tickets. All campus smart bins are operational.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Waste Management • Admin Priority Dispatch &amp; Explainability</div>
+            <div>MongoDB Atlas Synchronized</div>
+        </div>
+    </footer>
+
+    <!-- App Scripts -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/admin-priority.js"></script>
+</body>
+</html>

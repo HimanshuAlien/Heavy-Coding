@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Smart Waste Operations</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="nav-brand">
+                <span>DevStack</span>
+                <span class="brand-badge">Waste Operations</span>
+            </a>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="/index.html" class="nav-link">Home</a></li>
+                    <li><a href="/pages/smart-bin.html" class="nav-link">Smart Bins</a></li>
+                    <li><a href="/pages/admin-priority.html" class="nav-link">Priority &amp; Dispatch</a></li>
+                    <li><a href="/pages/cleaner-tasks.html" class="nav-link">Cleaner Route</a></li>
+                    <li><a href="/pages/dashboard.html" class="nav-link active">Dashboard</a></li>
+                    <li><button class="btn btn-secondary btn-sm logout-btn">Logout</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content / Dashboard Container -->
+    <main class="main-content" id="dashboard-container">
+        <div class="container">
+            
+            <div class="flex-between" style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                    <h1 style="font-size: 1.5rem; margin-bottom: 0.15rem;">User Session Dashboard</h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Authenticated profile state and operations console</p>
+                </div>
+                <div>
+                    <button class="btn btn-danger btn-sm logout-btn">Sign Out</button>
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="card" style="margin-bottom: 1.25rem;">
+                <div class="flex-between" style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+                    <h2 style="font-size: 1.05rem;">Profile Information</h2>
+                    <span id="user-role" class="badge">Loading...</span>
+                </div>
+                
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                    <div class="card-raised">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.2rem;">Full Name</div>
+                        <div id="user-name" style="font-size: 1rem; font-weight: 600;">Loading...</div>
+                    </div>
+
+                    <div class="card-raised">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.2rem;">Email Address</div>
+                        <div id="user-email" style="font-size: 1rem; font-weight: 600;">Loading...</div>
+                    </div>
+
+                    <div class="card-raised">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.2rem;">Database ID</div>
+                        <div id="user-id" style="font-size: 0.8rem; font-family: monospace; color: var(--text-secondary);">Loading...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Smart Bin Operations Card -->
+            <div class="card" style="margin-bottom: 1.25rem; background-color: var(--bg-surface-raised);">
+                <div class="flex-between" style="flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <span class="badge badge-user" style="margin-bottom: 0.4rem;">Module 1</span>
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.25rem;">Smart Bin AI Analyzer &amp; Geographic Monitor</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 600px;">
+                            Upload bin photos, estimate fill levels &amp; waste classification with Gemini Flash, and dispatch cleaners directly from the interactive Leaflet map.
+                        </p>
+                    </div>
+                    <div>
+                        <a href="/pages/smart-bin.html" class="btn btn-primary" style="padding: 0.55rem 1.2rem;">
+                            Open Smart Bin Map
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Future Modules Card -->
+            <div class="card">
+                <h3 style="margin-bottom: 0.5rem; font-size: 1.05rem;">Future Integrations Architecture</h3>
+                <p style="margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    This full-stack system uses a modular route and controller pattern:
+                </p>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; font-size: 0.8rem;">
+                    <div class="card-raised">
+                        <strong>backend/models/</strong>
+                        <div style="color: var(--text-muted); margin-top: 0.2rem;">Define Mongoose schemas with validation</div>
+                    </div>
+                    <div class="card-raised">
+                        <strong>backend/controllers/</strong>
+                        <div style="color: var(--text-muted); margin-top: 0.2rem;">Express business logic &amp; response handling</div>
+                    </div>
+                    <div class="card-raised">
+                        <strong>backend/routes/index.js</strong>
+                        <div style="color: var(--text-muted); margin-top: 0.2rem;">Pluggable domain route mounting</div>
+                    </div>
+                    <div class="card-raised">
+                        <strong>frontend/assets/js/api.js</strong>
+                        <div style="color: var(--text-muted); margin-top: 0.2rem;">Reusable client fetch helper with auto token</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container flex-between">
+            <div>Smart Waste Management Platform</div>
+            <div>MongoDB Authentication Active</div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+</html>

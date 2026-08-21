@@ -1,0 +1,144 @@
+/* ==========================================================================
+   AUTHENTICATION STYLING (Ultra-Clean Modern White & Emerald Theme)
+   ========================================================================== */
+
+.auth-wrapper {
+    min-height: calc(100vh - 140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: #ffffff;
+    border: 2px solid #0f172a;
+    border-radius: var(--radius-md);
+    padding: 2.25rem;
+    box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.15);
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #059669, #10b981, #0284c7);
+}
+
+.auth-header {
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.auth-header h1 {
+    font-size: 1.6rem;
+    font-weight: 900;
+    margin-bottom: 0.35rem;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+}
+
+.auth-header p {
+    font-size: 0.925rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Demo Account Quick Selector */
+.demo-accounts-panel {
+    background-color: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.demo-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.demo-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.demo-btn {
+    background-color: #ffffff;
+    border: 1.5px solid #0f172a;
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: all 0.15s ease;
+}
+
+.demo-btn:hover {
+    background-color: #0f172a;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+}
+
+.demo-btn:hover .demo-btn-role {
+    color: #34d399;
+}
+
+.demo-btn-role {
+    font-size: 0.68rem;
+    color: var(--primary);
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.demo-btn-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.auth-footer {
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    text-align: center;
+    border-top: 1.5px solid var(--border);
+    padding-top: 1.15rem;
+    font-weight: 600;
+}
+
+.auth-footer a {
+    color: var(--primary);
+    font-weight: 800;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
